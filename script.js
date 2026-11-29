@@ -114,7 +114,7 @@ function renderChart() {
   const low = min === max ? min - 1 : min - (max-min)*.18;
   const high = min === max ? max + 1 : max + (max-min)*.18;
   ctx.clearRect(0,0,width,height);
-  ctx.font = "9px system-ui"; ctx.fillStyle = "#8298b4"; ctx.strokeStyle = "#243b57"; ctx.lineWidth = 1;
+  ctx.font = "9px system-ui"; ctx.fillStyle = "#b6a8c9"; ctx.strokeStyle = "#49375b"; ctx.lineWidth = 1;
   for (let i=0;i<4;i++) {
     const y = pad.top + plotH * i / 3;
     ctx.beginPath(); ctx.moveTo(pad.left,y); ctx.lineTo(width-pad.right,y); ctx.stroke();
@@ -126,14 +126,14 @@ function renderChart() {
     y: pad.top + plotH * (1 - (v-low)/(high-low))
   }));
   const gradient = ctx.createLinearGradient(0,pad.top,0,height-pad.bottom);
-  gradient.addColorStop(0,"rgba(74,157,255,.28)"); gradient.addColorStop(1,"rgba(74,157,255,0)");
+  gradient.addColorStop(0,"rgba(195,160,255,.28)"); gradient.addColorStop(1,"rgba(195,160,255,0)");
   ctx.beginPath(); points.forEach((p,i) => i ? ctx.lineTo(p.x,p.y) : ctx.moveTo(p.x,p.y));
   ctx.lineTo(points[points.length-1].x,height-pad.bottom); ctx.lineTo(points[0].x,height-pad.bottom); ctx.closePath();
   ctx.fillStyle = gradient; ctx.fill();
   ctx.beginPath(); points.forEach((p,i) => i ? ctx.lineTo(p.x,p.y) : ctx.moveTo(p.x,p.y));
-  ctx.strokeStyle = "#59a9ff"; ctx.lineWidth = 2; ctx.stroke();
-  ctx.fillStyle = "#59a9ff"; points.forEach(p => { ctx.beginPath(); ctx.arc(p.x,p.y,2.2,0,Math.PI*2); ctx.fill(); });
-  ctx.fillStyle = "#8298b4"; ctx.fillText("Earlier",pad.left,height-5); ctx.fillText("Latest",width-43,height-5);
+  ctx.strokeStyle = "#c3a0ff"; ctx.lineWidth = 2; ctx.stroke();
+  ctx.fillStyle = "#c3a0ff"; points.forEach(p => { ctx.beginPath(); ctx.arc(p.x,p.y,2.2,0,Math.PI*2); ctx.fill(); });
+  ctx.fillStyle = "#b6a8c9"; ctx.fillText("Earlier",pad.left,height-5); ctx.fillText("Latest",width-43,height-5);
 }
 function renderAll() {
   renderKPIs(); renderFleet(); renderSelected(); renderZones(); renderAlerts();
