@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="NETRA campus rover fleet monitoring dashboard">
+  <title>NETRA | Rover Mission Control</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#dashboard" aria-label="NETRA home">
+      <span class="brand-mark">N</span>
+      <span><strong>NETRA</strong><small>ROBOT MISSION CONTROL</small></span>
+    </a>
+
+    <nav class="main-nav" aria-label="Main navigation">
+      <a class="active" href="#dashboard">Dashboard</a>
+      <a href="#fleet">Fleet</a>
+      <a href="#telemetry">Telemetry</a>
+      <a href="#alerts">Alerts <span class="nav-alert" id="nav-alert-count">0</span></a>
+    </nav>
+
+    <div class="header-right">
+      <span class="system-status"><i class="status-dot"></i> SYSTEM ONLINE</span>
+      <time id="clock">--:--:--</time>
+      <button class="btn btn-primary" id="dispatch-open">+ Dispatch Mission</button>
+      <button class="menu-toggle" id="menu-toggle" aria-label="Toggle navigation" aria-expanded="false">☰</button>
+    </div>
+  </header>
+
+  <main class="page" id="dashboard">
+    <section class="page-heading">
+      <div>
+        <p class="eyebrow">KL CAMPUS • AUTONOMOUS SYSTEMS</p>
+        <h1>Mission Control</h1>
+        <p class="muted">Monitor campus rover activity, sensor telemetry and system alerts.</p>
+      </div>
+      <span class="live-pill"><i class="status-dot"></i> LIVE MONITORING</span>
+    </section>
+
+    <section class="kpi-grid" aria-label="Fleet key performance indicators">
+      <article class="kpi-card">
+        <span class="kpi-label">ROVERS ONLINE</span>
+        <strong class="kpi-value" id="kpi-online">6 / 6</strong>
+        <span class="kpi-note">Active rover units</span>
+      </article>
+      <article class="kpi-card">
+        <span class="kpi-label">AVERAGE BATTERY</span>
+        <strong class="kpi-value" id="kpi-battery">--%</strong>
+        <span class="kpi-note">Fleet battery level</span>
+      </article>
+      <article class="kpi-card">
+        <span class="kpi-label">OPEN ALERTS</span>
+        <strong class="kpi-value" id="kpi-alerts">--</strong>
+        <span class="kpi-note">Requires attention</span>
+      </article>
+      <article class="kpi-card">
+        <span class="kpi-label">DISTANCE TODAY</span>
+        <strong class="kpi-value" id="kpi-distance">-- km</strong>
+        <span class="kpi-note">Total simulated distance</span>
+      </article>
+    </section>
+
+    <section class="section-block" id="fleet">
+      <div class="section-heading">
+        <div>
+          <h2>Fleet Overview</h2>
+          <p class="muted">Select a rover to inspect its current sensor readings.</p>
+        </div>
+        <span class="live-pill"><i class="status-dot"></i> LIVE MONITORING</span>
+      </div>
+
+      <div class="panel fleet-panel">
+        <div class="panel-heading">
+          <div><h3>Fleet Management</h3><p class="muted small">Campus rover information</p></div>
+          <label class="search-wrap">
+            <span class="sr-only">Search rover or zone</span>
+            <input id="fleet-search" type="search" placeholder="Search rover or zone…">
+          </label>
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead><tr>
+              <th scope="col">Rover ID</th><th scope="col">Zone</th><th scope="col">Status</th>
+              <th scope="col">Battery</th><th scope="col">Temperature</th>
+              <th scope="col">Sonar Distance</th><th scope="col">Speed</th>
+            </tr></thead>
+            <tbody id="fleet-body"></tbody>
+          </table>
+        </div>
+        <p class="table-hint">Select a rover row to view its sensor readings and telemetry history.</p>
+        <p class="empty-state" id="fleet-empty" hidden>No rovers match your search.</p>
+      </div>
+    </section>
+
+    <section class="detail-grid" id="telemetry">
+      <article class="panel telemetry-panel">
+        <div class="panel-heading">
+          <div><h3>Rover Telemetry</h3><p class="muted small">Live sensor readings</p></div>
+          <span class="selected-id" id="selected-id">R-01</span>
+        </div>
+        <div class="selected-rover">
+          <span>Selected Rover</span><strong id="selected-rover-name">R-01 · Library</strong>
+        </div>
+        <div class="sensor-grid">
+          <div class="sensor-card"><span>Battery</span><strong id="sensor-battery">--%</strong></div>
+          <div class="sensor-card"><span>Temperature</span><strong id="sensor-temperature">--°C</strong></div>
+          <div class="sensor-card"><span>Sonar Distance</span><strong id="sensor-sonar">-- cm</strong></div>
+          <div class="sensor-card"><span>Speed</span><strong id="sensor-speed">-- m/s</strong></div>
+        </div>
+        <div class="chart-heading">
+          <div><h4>Telemetry History</h4><p class="muted tiny">Recent simulated sensor samples</p></div>
+          <label><span class="sr-only">Choose chart sensor</span>
+            <select id="chart-metric">
+              <option value="battery">Battery</option>
+              <option value="temperature">Temperature</option>
+              <option value="sonar">Sonar distance</option>
+              <option value="speed">Speed</option>
+            </select>
+          </label>
+        </div>
+        <div class="chart-wrap"><canvas id="history-chart" aria-label="Selected rover telemetry history chart" role="img"></canvas></div>
+      </article>
+
+      <aside class="panel zones-panel">
+        <div class="panel-heading"><div><h3>Campus Zones</h3><p class="muted small">Rover operating locations</p></div></div>
+        <div class="zone-grid" id="zone-grid">
+          <button class="zone-chip" data-zone="Library">▣ Library</button>
+          <button class="zone-chip" data-zone="Admin Block">▣ Admin Block</button>
+          <button class="zone-chip" data-zone="R&D Block">▣ R&amp;D Block</button>
+          <button class="zone-chip" data-zone="Hostel Gate">▣ Hostel Gate</button>
+          <button class="zone-chip" data-zone="Food Court">▣ Food Court</button>
+          <button class="zone-chip" data-zone="Sports Arena">▣ Sports Arena</button>
+        </div>
+        <div class="zone-summary">
+          <span class="muted small">Selected zone</span>
+          <strong id="zone-selected">Library</strong>
+          <span class="muted tiny" id="zone-rover-count">1 rover assigned</span>
+        </div>
+      </aside>
+    </section>
+
+    <section class="panel alerts-panel section-block" id="alerts">
+      <div class="panel-heading">
+        <div><h3>System Alerts</h3><p class="muted small">Warnings generated from rover sensor readings</p></div>
+        <span class="alert-count" id="alert-heading-count">0 OPEN</span>
+      </div>
+      <div class="alert-list" id="alert-list" aria-live="polite"></div>
+    </section>
+
+    <footer class="footer">
+      <span>NETRA · KL Campus Rover Fleet</span>
+      <span>Front End Frameworks · Stage 1 simulation</span>
+    </footer>
+  </main>
+
+  <dialog class="mission-dialog" id="mission-dialog">
+    <form id="mission-form" method="dialog">
+      <div class="dialog-heading"><div><p class="eyebrow">MISSION CONTROL</p><h2>Dispatch Mission</h2></div>
+        <button class="icon-button" type="button" id="dispatch-close" aria-label="Close dialog">✕</button>
+      </div>
+      <label for="mission-rover">Select rover</label>
+      <select id="mission-rover" required></select>
+      <label for="mission-zone">Destination zone</label>
+      <select id="mission-zone" required>
+        <option>Library</option><option>Admin Block</option><option>R&amp;D Block</option>
+        <option>Hostel Gate</option><option>Food Court</option><option>Sports Arena</option>
+      </select>
+      <label for="mission-note">Mission note</label>
+      <textarea id="mission-note" rows="3" placeholder="Enter a short task description…"></textarea>
+      <div class="dialog-actions">
+        <button class="btn btn-quiet" type="button" id="dispatch-cancel">Cancel</button>
+        <button class="btn btn-primary" type="submit">Dispatch rover</button>
+      </div>
+      <p class="form-feedback" id="mission-feedback" role="status"></p>
+    </form>
+  </dialog>
+
+  <script src="script.js"></script>
+</body>
+</html>
